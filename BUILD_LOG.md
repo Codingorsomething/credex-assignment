@@ -22,5 +22,40 @@
 
 
 
+## Day 2 — 2026-12-16
+
+**Hours worked:** 3
+
+**Shipped today:**
+- Conducted customer discovery outreach by contacting approximately 8–10 potential users.
+- Collected three genuine customer conversations and documented their feedback in `CUSTOMER_CONVERSATIONS.md`.
+- Identified API pricing as a potential barrier to adoption, with users choosing subscriptions or free tiers instead of paid API access.
+- Connected customer feedback to TokenTrim's value proposition: helping users understand API costs, compare models, and decide whether paid API usage is worthwhile.
+- Researched LLM provider pricing and updated `PRICING_SOURCES.md`.
+
+**Learned:**
+- API pricing can discourage potential users from adopting paid APIs, even when they are interested in building AI-powered applications.
+- Some users prefer subscriptions because they find API usage expensive or unpredictable.
+- Users value transparent cost estimates, model comparisons, and explanations of quality trade-offs.
+- Trust and user control are important when recommending cheaper models.
+
+**Stuck on:**
+- Finding people who actively pay for LLM API usage for the required customer interviews. The conversations collected so far are useful supplementary research but do not yet satisfy the assignment's paid-API-user interview requirement.
+
+**Tomorrow:**
+- Continue researching and verifying official model pricing.
+- Work on `MODEL_TIERS.md` and document model quality tiers with supporting evidence.
+- Begin implementing the deterministic cost calculation engine.
+- Continue looking for qualifying API-paying interview participants.
+
+**Assumptions:**
+- The customer conversations collected so far are early qualitative signals and may not represent the wider target market.
+- Users choosing subscriptions or free API tiers instead of paid API access may indicate that API pricing is a barrier to adoption.
+- Developers and small teams may benefit from understanding potential API costs before committing to paid usage.
+- Transparent pricing comparisons, estimated savings, and model-quality trade-offs could help users make more confident decisions.
+- Further interviews with people or organisations that actively pay for LLM APIs are needed to validate these assumptions.
+
+
+
 
 
