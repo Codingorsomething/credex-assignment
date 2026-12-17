@@ -2,11 +2,11 @@
 
 
 
-\*\*Project:\*\* TokenTrim  
+\*\*Project:\*\* TokenTrim
 
-\*\*Last verified:\*\* 2026-12-16  
+\*\*Last verified:\*\* 2026-12-17
 
-\*\*Currency:\*\* USD  
+\*\*Currency:\*\* USD
 
 \*\*Pricing unit:\*\* USD per 1 million tokens unless otherwise stated.
 
@@ -64,11 +64,9 @@ Prices can change over time. TokenTrim will retain pricing effective dates so th
 
 | Google Gemini | 2026-12-16 | Needs final review | Model availability, promotional pricing and future effective dates must be checked carefully. |
 
-| Mistral | 2026-12-16 | Verified | Cached input pricing is available for selected models. |
+| Mistral | 2026-12-17 | Verified | Uses global baseline inference pricing. Regional surcharges are not included in the current cost model. Cached input pricing is available for selected models. |
 
-| DeepSeek | 2026-12-16 | Verified | Peak and off-peak pricing differ. |
-
-| Groq | 2026-12-16 | Verified | GPT-OSS models are used for the hosted open-weight provider requirement. Batch and caching discounts must not be stacked unless explicitly supported. |
+| DeepSeek | 2026-12-17 | Verified | Peak and off-peak pricing differ. The current cost model uses conservative peak rates; off-peak discounts are not included. || Groq | 2026-12-16 | Verified | GPT-OSS models are used for the hosted open-weight provider requirement. Batch and caching discounts must not be stacked unless explicitly supported. |
 
 
 
@@ -139,6 +137,10 @@ Each generated cost report should retain the pricing version used in its calcula
 \- Model availability and pricing can change independently.
 
 \- Token counts may vary across model tokenizers, even for the same input text.
+
+\- Mistral regional pricing may include a surcharge. The current model uses global baseline rates and does not calculate regional surcharges.
+
+\- DeepSeek offers different peak and off-peak rates. The current model uses peak rates to avoid underestimating costs.
 
 
 
