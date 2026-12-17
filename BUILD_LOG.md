@@ -58,4 +58,48 @@
 
 
 
+## Day 3 — 2026-12-17
+
+**Hours worked:** 5
+
+**Shipped today:**
+- Researched and documented model pricing and quality tiers across six LLM providers.
+- Created a structured pricing catalog containing 16 models across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek and Groq.
+- Implemented the deterministic cost optimization engine in `src/lib/engine.ts`.
+- Added workload types and structures in `src/lib/workload.ts`.
+- Implemented model downgrade, task-based routing, prompt caching, batch discounts and committed-capacity savings.
+- Added long-context pricing support.
+- Implemented structured LLM workload-output validation in `src/lib/intake-validation.ts`.
+- Created 11 cost-engine tests and 2 LLM output-validation tests.
+- Updated `ARCHITECTURE.md` and `TESTS.md`.
+- Successfully passed all 14 automated tests, TypeScript checks, ESLint and the Next.js production build.
+- Committed and pushed the implementation to GitHub in commit `b1bc48c`.
+
+**Learned:**
+- How to build a deterministic cost optimization engine using structured model pricing metadata.
+- How caching and batch discounts interact and how to avoid double-counting savings.
+- How to validate untrusted LLM-generated structured data before using it in application logic.
+- Why model quality tiers and pricing assumptions need to be documented transparently.
+
+**Stuck on:**
+- The workload input interface and plain-English intake API are not yet implemented.
+- Model comparison, top-three recommendations, results visualization and backend lead capture remain outstanding.
+- Qualifying interviews with people who actively pay for LLM APIs are still needed.
+
+**Tomorrow:**
+- Implement model comparison and top-three recommendations.
+- Begin developing the workload input interface.
+- Start integrating the plain-English workload intake flow.
+- Continue qualifying customer discovery interviews.
+
+**Assumptions:**
+- A 90% cache hit rate is used as an optimization assumption.
+- Committed capacity is modelled using a 20% discount.
+- Routing shares vary according to task type.
+- Baseline spending uses list pricing because existing caching and batch usage are not captured in the workload input.
+- Only models with verified quality tiers are considered for recommendations.
+
+
+
+
 
