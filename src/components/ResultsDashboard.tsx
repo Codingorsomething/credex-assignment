@@ -30,16 +30,20 @@ const leverLabels = [
 export default function ResultsDashboard({
   workloads,
 }: ResultsDashboardProps) {
-  const [showResults, setShowResults] = useState(false);
-  const [error, setError] = useState("");
+  const [analyzedWorkloads, setAnalyzedWorkloads] = useState<WorkloadLine[] | null>(null);
+const [error, setError] = useState("");
+
+const isOutdated =
+  analyzedWorkloads !== null &&
+  JSON.stringify(workloads) !== JSON.stringify(analyzedWorkloads);
 
   const results = useMemo(() => {
-    if (!showResults || workloads.length === 0) return null;
+    if (!analyzedWorkloads || analyzedWorkloads.length === 0) return null;
 
     try {
       return {
-        analysis: analyzeWorkload(workloads),
-        recommendations: workloads.map((line) => ({
+        analysis: analyzeWorkload(analyzedWorkloads),
+recommendations: analyzedWorkloads.map((line) => ({
           line,
           models: recommendModels(line, 3),
         })),
@@ -47,28 +51,27 @@ export default function ResultsDashboard({
     } catch {
       return null;
     }
-  }, [showResults, workloads]);
+  }, [analyzedWorkloads]);
 
-  function runAnalysis() {
-    setError("");
+function runAnalysis() {
+  setError("");
 
-    try {
-      if (workloads.length === 0) {
-        setError("Add at least one workload before analysing.");
-        return;
-      }
-
-      analyzeWorkload(workloads);
-      setShowResults(true);
-    } catch (err) {
-      setShowResults(false);
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to analyse your workloads.",
-      );
+  try {
+    if (workloads.length === 0) {
+      setError("Add at least one workload before analysing.");
+      return;
     }
+
+    analyzeWorkload(workloads);
+    setAnalyzedWorkloads([...workloads]);
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Unable to analyse your workloads.",
+    );
   }
+}
 
   const analysis = results?.analysis;
   const maximumLever = analysis
@@ -94,10 +97,15 @@ export default function ResultsDashboard({
             onClick={runAnalysis}
             className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
           >
-            Analyze workloads
+            {analyzedWorkloads ? "Re-analyze workloads" : "Analyze workloads"}
           </button>
         </div>
-
+        {isOutdated && (
+  <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+    Your workloads have changed. These results show your previous analysis.
+    Click Re-analyze workloads to update them.
+  </p>
+)}
         {error && (
           <p
             role="alert"
