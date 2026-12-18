@@ -1,260 +1,236 @@
-\# Architecture — TokenTrim
+# Architecture — TokenTrim
 
+## 1. Product Overview
 
+TokenTrim is a web-based LLM API cost optimization tool designed to help developers, engineering teams, and founders understand their existing LLM spending and identify opportunities to reduce costs without unnecessarily compromising output quality.
 
-\## 1. Product Overview
+Users can enter multiple LLM workloads, specify their usage patterns, and analyse their estimated monthly costs. The application compares model alternatives and evaluates optimization opportunities such as model downgrading, routing, prompt caching, batch processing, and committed-capacity discounts.
 
+The application uses deterministic calculations for cost analysis and recommendations. An LLM is used exclusively for converting plain-English workload descriptions into structured input data.
 
+**Production URL:** https://token-trim-pi.vercel.app/
 
-TokenTrim is an LLM API cost optimization tool designed to help teams estimate their current LLM spending and identify opportunities to reduce costs without unnecessarily compromising output quality.
+## 2. Technology Stack and Rationale
 
+| Component | Technology | Reason for selection |
+|---|---|---|
+| Frontend framework | Next.js 16 | React-based framework supporting frontend pages and server-side API routes |
+| UI library | React 19 | Component-based interface development |
+| Programming language | TypeScript | Static typing and improved maintainability |
+| Styling | Tailwind CSS | Flexible styling without using prebuilt dashboard templates |
+| Validation | Zod 4 and custom TypeScript validation | Structured input validation |
+| Testing | Vitest | Lightweight automated unit testing |
+| Linting | ESLint | Code quality and consistency |
+| AI provider | Groq | Initial free-tier provider for natural-language intake |
+| Database (planned) | Supabase | Relational storage for leads and saved reports |
+| Rate limiting (planned) | Upstash Redis | Request counting and rate limiting |
+| Email (planned) | Resend | Transactional email delivery |
+| Deployment | Vercel | Deployment and hosting for the Next.js application |
+| Version control | Git and GitHub | Source control and collaboration |
+| CI | GitHub Actions | Automated linting, type checking, and testing |
 
+Next.js was selected to keep the frontend and server-side functionality within one TypeScript project. This avoids maintaining separate frontend and backend applications for the initial MVP.
 
-The application uses deterministic cost calculations and model metadata to compare workloads across supported LLM providers.
+## 3. System Architecture Diagram
 
+The following diagram shows the intended end-to-end architecture. Components marked as planned are not yet fully implemented.
 
-
-\## 2. Technology Stack
-
-
-
-\- \*\*Frontend:\*\* Next.js 16, React 19, TypeScript
-
-\- \*\*Styling:\*\* Tailwind CSS
-
-\- \*\*Testing:\*\* Vitest
-
-\- \*\*Linting:\*\* ESLint
-
-\- \*\*Version Control:\*\* Git and GitHub
-
-\- \*\*CI:\*\* GitHub Actions
-
-
-
-\## 3. Current Project Structure
-
-
-
-```text
-
-src/
-
-&#x20; data/
-
-&#x20;   pricing.ts
-
-&#x20; lib/
-
-&#x20;   types.ts
-
-&#x20;   workload.ts
-
-&#x20;   engine.ts
-
-
-
-tests/
-
-&#x20; smoke.test.ts
-
-&#x20; engine.test.ts
-
-
-
-vitest.config.mjs
-
+```mermaid
+flowchart TD
+    A[User visits TokenTrim] --> B[Next.js Frontend]
+    B --> C[Workload Input Form]
+    B --> D[Plain-English Intake]
+    D --> E[Next.js Intake API]
+    E --> F[Groq LLM]
+    F --> G[Structured JSON Response]
+    G --> H[Server-side Validation]
+    H --> I[User Review and Editing]
+    C --> I
+    I --> J[Deterministic Cost Engine]
+    J --> K[Model Recommendations]
+    J --> L[Optimization Breakdown]
+    K --> M[Results Dashboard]
+    L --> M
+    M --> N[Shareable Report - Planned]
+    M --> O[Lead Capture - Planned]
+    O --> P[Supabase - Planned]
+    O --> Q[Resend - Planned]
+    E --> R[Upstash Rate Limiting - Planned]
 ```
 
+## 4. Data Flow: Plain-English Input to Final Report
 
+### Step 1: Workload input
 
-The project also contains documentation files, the Next.js application scaffold, and the GitHub Actions CI workflow.
+Users enter their existing LLM workloads through the workload form.
 
+Each workload line contains:
 
+- Current model identifier.
+- Monthly request volume.
+- Average input and output tokens per request.
+- Task type.
+- Quality requirement.
+- Repeated-prefix share.
+- Batchable request share.
 
-\## 4. Pricing Data Layer
+Multiple workload lines can be added, edited, and removed. Form state is persisted in browser localStorage.
 
+### Step 2: Natural-language intake
 
+The planned AI intake feature accepts a plain-English description of the user's workloads.
 
-`src/data/pricing.ts` contains the model pricing catalog.
+The initial server-side API implementation uses Groq's OpenAI-compatible chat completions endpoint with structured JSON Schema output.
 
+The model receives the available model catalogue so it can select only supported model identifiers.
 
+### Step 3: Validation and review
 
-The catalog currently covers 16 models across six providers:
+The extracted response is parsed and passed through application-side validation.
 
+Validation checks:
 
+- Required fields.
+- Numeric types and non-negative values.
+- Valid task and quality categories.
+- Cache and batch shares between zero and one.
+- Model identifiers against the supported pricing catalogue.
 
-\- OpenAI
+The application generates its own workload IDs.
 
-\- Anthropic
+Inferred values are intended to be shown to users for review and editing before cost calculations begin.
 
-\- Google Gemini
+The AI intake and review workflow is still under development.
 
-\- Mistral
+### Step 4: Deterministic cost analysis
 
-\- DeepSeek
+Validated workload lines are passed to `src/lib/engine.ts`.
 
-\- Groq
+The engine calculates baseline costs and evaluates optimization opportunities using deterministic TypeScript logic.
 
+The LLM is not involved in cost calculations or model recommendations.
 
+### Step 5: Results presentation
 
-Each model record stores its provider, model identifier, quality tier, input and output prices, available cached-input rates, batch discount information, and official pricing source.
+The results dashboard presents:
 
+- Current monthly spending.
+- Optimized monthly spending.
+- Estimated annual savings.
+- Savings percentage.
+- Savings attributed to optimization levers.
+- Per-workload recommendations.
+- Top-three alternative model comparisons.
 
+Users can explicitly trigger analysis again after editing their workloads.
 
-Pricing metadata is maintained separately from the calculation logic.
+### Step 6: Lead capture and sharing
 
+Lead capture, backend storage, transactional email, and public shareable reports are planned components.
 
+The intended design collects email information only after users have viewed their results. Public reports must exclude personal information such as email and company name.
 
-\## 5. Workload Data Layer
+## 5. Cost Optimization Engine
 
+The cost engine is implemented in `src/lib/engine.ts`.
 
+It uses a model pricing catalogue maintained in `src/data/pricing.ts`, currently covering 16 models across six providers:
 
-`src/lib/workload.ts` defines the structure of a workload line.
+- OpenAI
+- Anthropic
+- Google Gemini
+- Mistral
+- DeepSeek
+- Groq
 
+The optimization sequence is:
 
+1. **Model downgrade:** Identify cheaper models satisfying the required quality tier.
+2. **Routing:** Route eligible simpler requests to smaller models using task-dependent assumptions.
+3. **Prompt caching:** Estimate savings from repeated prefixes using an assumed 90% cache hit rate.
+4. **Batch processing:** Apply available provider-specific batch discounts, respecting discount-stacking rules.
+5. **Committed capacity:** Apply an assumed flat 20% discount to the remaining eligible spend.
 
-Each workload contains:
+The engine accounts for interactions between optimization levers to avoid double-counting savings.
 
+### Cost calculation principles
 
+- Current spending uses the pricing catalogue's list prices.
+- Only models with verified quality tiers are considered for recommendations.
+- Provider discounts are applied only where supported by pricing metadata.
+- Where caching and batch discounts cannot stack, the engine uses the more beneficial applicable option rather than adding both discounts.
+- Long-context pricing is handled separately when applicable.
+- Pricing sources and model-tier evidence are documented in `PRICING_SOURCES.md` and `MODEL_TIERS.md`.
 
-\- Model identifier
+## 6. LLM Cost and Latency Controls
 
-\- Monthly request volume
+The LLM is restricted to natural-language workload extraction.
 
-\- Average input and output tokens
+The initial implementation includes the following controls:
 
-\- Task type
+- Server-side API key access through environment variables.
+- A maximum input length of 2,000 characters.
+- A 10-second request timeout.
+- A fixed configured model rather than user-selected models.
+- Structured JSON Schema output.
+- Application-side validation of returned data.
+- Manual workload entry as the intended fallback when AI intake fails.
 
-\- Quality requirement
+The project targets zero paid LLM usage during development. The configured daily budget is zero, but this environment setting alone does not enforce a provider-side spending limit.
 
-\- Repeated-prefix share
+Upstash Redis rate limiting and a reliable hard daily usage safeguard still need to be configured, tested, and integrated before public AI intake is enabled.
 
-\- Batch-eligible share
+## 7. Data Persistence and Security
 
+The workload form currently uses browser localStorage to persist user inputs across reloads.
 
+The application keeps the LLM API key in server-side environment variables rather than exposing it in the browser.
 
-Task types currently include chat, classification, summarisation, code, RAG, and agentic workloads.
+The following backend components are planned:
 
+- Supabase for storing leads and saved reports.
+- Upstash Redis for rate limiting.
+- Resend for transactional emails.
+- Public report endpoints that exclude private lead information.
 
+No login is required for the intended user journey.
 
-Quality requirements are represented as frontier, good enough, and cheapest.
+## 8. Scaling to 10,000 Reports per Day
 
+The current implementation is an initial MVP and is not yet designed or load-tested for 10,000 reports per day.
 
+To support that scale, the following changes would be considered:
 
-\## 6. Cost Optimization Engine
+1. **Stateless application layer:** Deploy multiple Next.js application instances behind a managed platform or load balancer.
+2. **Database scaling:** Use managed PostgreSQL through Supabase, with appropriate indexes, connection pooling, and query optimization.
+3. **Caching:** Cache reusable pricing catalogue data and avoid recalculating unchanged workloads.
+4. **Rate limiting:** Use centralized Redis-based per-IP limits and global usage controls rather than in-memory counters.
+5. **Asynchronous processing:** Move longer-running report generation and email delivery into background jobs.
+6. **LLM efficiency:** Keep extraction prompts short, enforce strict input and output limits, and monitor latency and provider usage.
+7. **Observability:** Track API response times, validation failures, request volume, provider errors, and report-generation success rates.
+8. **Reliability:** Add retries where safe, timeouts, graceful fallbacks, and monitoring for external service failures.
 
+The system would also require load testing and capacity planning before claiming support for this traffic level.
 
+## 9. Current Implementation Status
 
-`src/lib/engine.ts` implements deterministic cost calculations.
-
-
-
-The engine currently evaluates the following optimization sequence:
-
-
-
-1\. \*\*Model downgrade:\*\* Identify cheaper models that satisfy the configured quality-tier constraint.
-
-2\. \*\*Routing:\*\* Route an eligible share of suitable tasks to smaller models. Frontier workloads and code/agentic workloads are excluded.
-
-3\. \*\*Prompt caching:\*\* Estimate savings on repeated prefixes using an assumed 90% cache hit rate.
-
-4\. \*\*Batch processing:\*\* Apply documented provider batch discounts where available, respecting whether batch discounts can stack with caching.
-
-5\. \*\*Committed capacity:\*\* Apply an assumed 20% discount after the other optimization stages.
-
-
-
-The engine calculates baseline and optimized monthly costs, estimated savings, and savings attributed to individual optimization levers.
-
-
-
-\### Cost Calculation Principles
-
-
-
-\- Calculations are deterministic; an LLM is not used to calculate costs.
-
-\- Only models with verified quality tiers are considered for recommendations.
-
-\- Provider discounts are applied only when supported by the pricing metadata.
-
-\- Where caching and batch discounts cannot stack, the engine uses the better applicable cost rather than adding both discounts.
-
-\- Haiku long-context pricing is handled separately when the input exceeds its documented threshold.
-
-
-
-\## 7. Assumptions and Limitations
-
-
-
-The current implementation uses explicit assumptions where workload-specific information is unavailable:
-
-
-
-\- Cache hit rate: 90%.
-
-\- Committed-capacity discount: 20%.
-
-\- Routing shares vary by eligible task type.
-
-\- Current baseline spending is calculated using list pricing.
-
-\- Existing caching and batch usage are not included in the baseline because the workload input does not currently capture them.
-
-\- DeepSeek calculations use conservative peak pricing.
-
-\- Mistral calculations use global baseline pricing; regional surcharges are not currently included.
-
-
-
-These assumptions should be made visible to users in the final product.
-
-
-
-\## 8. Testing and Quality Checks
-
-
-
-Vitest is used for automated testing.
-
-
-
-The current test suite covers baseline cost calculations, model downgrades, routing restrictions, caching, batch discounts, committed capacity, discount interaction, invalid workload values, and long-context pricing.
-
-
-
-The project also uses ESLint, TypeScript type checking, and a Next.js production build.
-
-
-
-\## 9. Planned Components
-
-
-
-The following components are not yet implemented:
-
-
-
-\- Workload input interface
-
-\- Plain-English workload intake and structured output validation
-
-\- Model comparison and top-three recommendations
-
-\- Results dashboard and savings visualizations
-
-\- Lead capture and backend storage
-
-\- Rate limiting and daily LLM spending controls
-
-\- Shareable public reports and dynamic social metadata
-
-\- Production deployment
-
-
-
-These components will be added as development progresses.
+| Component | Status |
+|---|---|
+| Next.js frontend | Implemented |
+| Workload form | Implemented |
+| Six-provider model catalogue | Implemented |
+| Browser persistence | Implemented |
+| Deterministic cost engine | Implemented |
+| Results dashboard | Implemented |
+| Model recommendations | Implemented |
+| Vercel deployment | Implemented |
+| Initial Groq intake API draft | In progress |
+| Structured output validation | Implemented at validation-function level |
+| Editable AI review interface | Pending |
+| Upstash rate limiting | Drafted, not yet verified |
+| Hard daily LLM usage safeguard | Pending |
+| Supabase lead storage | Pending |
+| Resend email delivery | Pending |
+| Shareable reports | Pending |
+| Dynamic Open Graph images | Pending |
 

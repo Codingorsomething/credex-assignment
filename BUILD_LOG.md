@@ -100,6 +100,52 @@
 - Only models with verified quality tiers are considered for recommendations.
 
 
+## Day 4 — 2026-12-18
+**Hours worked:** 6
+
+**Shipped today:**
+- Built the TokenTrim landing page with product branding, introductory copy, and a call-to-action.
+- Implemented the workload input form supporting six providers: OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq.
+- Added model selection, request volume, input/output tokens, task type, quality requirements, cached-prefix share, and batchable share.
+- Implemented adding, removing, and editing workload lines.
+- Added localStorage persistence to preserve workload inputs across page reloads.
+- Built the results dashboard displaying current monthly spend, optimized monthly spend, annual savings, and savings percentage.
+- Implemented optimization lever breakdowns, per-workload recommendations, and top-three alternative model comparisons.
+- Added explicit Analyze/Re-analyze functionality and stale-result detection when workload inputs change.
+- Deployed the frontend to Vercel and verified the production application at https://token-trim-pi.vercel.app/.
+- Prepared the AI intake backend: selected Groq, configured local environment variables, created the intake API route, and drafted structured JSON extraction with model catalogue restrictions, validation, inferred-field metadata, input limits, and timeout handling.
+- Extended workload validation to reject unsupported model IDs and added a corresponding test.
+- Drafted initial Upstash Redis rate-limiting logic.
+
+**Learned:**
+- Why workload analysis should be explicitly triggered rather than silently recalculated whenever inputs change.
+- How to preserve client-side form state across page reloads using localStorage.
+- How structured LLM output and server-side validation can make natural-language intake more reliable.
+- Why API credentials must remain server-side and why rate limiting and spend controls are essential for AI endpoints.
+
+**Stuck on:**
+- Encountered a Next.js 16 build configuration conflict because the route-level `runtime` declaration is incompatible with the project's `cacheComponents` setting. The API route needs a configuration fix.
+- Upstash Redis is not configured yet, so the intake endpoint's rate limiting has not been verified.
+- AI intake has not yet been tested end to end.
+
+**Tomorrow:**
+- Resolve the Next.js build issue and verify the intake API.
+- Configure Upstash Redis and implement reliable request limits and zero-spend safeguards.
+- Build the natural-language intake interface with editable extracted workloads and inferred-field indicators.
+- Test AI response validation, timeout handling, and manual-entry fallback.
+- Update the remaining project documentation and continue toward the complete MVP.
+
+**Assumptions:**
+- Workload token counts represent average input and output tokens per request.
+- Model pricing is based on the pricing catalogue maintained in the project and the official sources recorded in `PRICING_SOURCES.md`.
+- Model quality tiers are treated as estimates based on available provider documentation and benchmarks, not guarantees of equivalent output quality.
+- The initial workload form uses localStorage for persistence without requiring user registration.
+- Natural-language intake is intended to extract workload information only. Cost calculations and optimization recommendations remain deterministic.
+- Missing workload details may be inferred by the AI, but inferred values must be clearly identified and reviewed by the user before analysis.
+- Groq is selected as the initial AI intake provider to pursue a zero-spend implementation using its free tier. If free usage is unavailable or exhausted, users should retain access to manual workload entry.
+- AI intake requests will be restricted through input-length limits, rate limiting, and a daily usage safeguard. Paid API usage will not be enabled.
+- The initial deployment uses Vercel, with backend services added incrementally as the remaining MVP features are implemented.
+
 
 
 

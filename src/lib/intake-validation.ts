@@ -1,7 +1,6 @@
 
-import type { QualityReq, TaskType, WorkloadLine } from "./workload";
-
-const TASK_TYPES: TaskType[] = [
+import { getModel } from "./engine";
+import type { QualityReq, TaskType, WorkloadLine } from "./workload";const TASK_TYPES: TaskType[] = [
   "chat",
   "classification",
   "summarisation",
@@ -65,6 +64,16 @@ export function validateWorkloadLines(
         errors.push(`${prefix}: ${field} must be a non-empty string.`);
       }
     }
+    if (
+  typeof line.modelId === "string" &&
+  line.modelId.trim() !== ""
+) {
+  try {
+    getModel(line.modelId);
+  } catch {
+    errors.push(`${prefix}: Unknown model ID.`);
+  }
+}
 
     const numericFields = [
       "requestsPerMonth",
