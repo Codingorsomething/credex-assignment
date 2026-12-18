@@ -346,3 +346,112 @@ export function analyzeWorkload(
 
 
 
+
+export interface ModelRecommendation {
+  modelId: string;
+  catalogId: string;
+  name: string;
+  provider: ModelPrice["provider"];
+  tier: Tier;
+  inputPerM: number;
+  outputPerM: number;
+  estimatedMonthlyCost: number;
+  currentModelMonthlyCost: number;
+  savingsMonthly: number;
+  savingsPercent: number;
+  qualityTradeoff: string;
+  sourceUrl: string;
+}
+
+/**
+ * Returns the cheapest verified-tier alternatives that:
+ * - satisfy the workload's quality requirement;
+ * - cost less than the selected model;
+ * - use the same caching, batch and committed-capacity assumptions.
+ *
+ * The currently selected model is the comparison baseline,
+ * not one of the three alternatives.
+ */
+export function recommendModels(
+  line: WorkloadLine,
+  limit = 3,
+): ModelRecommendation[] {
+  validateLine(line);
+
+  if (!Number.isInteger(limit) || limit < 1 || limit > 10) {
+    throw new Error("Recommendation limit must be an integer between 1 and 10.");
+  }
+
+  const current = getModel(line.modelId);
+  const maxTier = MAX_TIER[line.task][line.quality];
+
+  const flags: Flags = {
+    cache: true,
+    batch: true,
+  };
+
+  const committedFactor = 1 - ASSUMPTIONS.committedDiscount;
+
+  const currentMonthlyCost =
+    line.requestsPerMonth *
+    perRequestCost(current, line, flags) *
+    committedFactor;
+
+  if (currentMonthlyCost <= 0) {
+    return [];
+  }
+
+  return MODELS
+    .filter(
+      (model) =>
+        model.tierVerified &&
+        model.tier <= maxTier &&
+        model.id !== current.id,
+    )
+    .map((model) => {
+      const estimatedMonthlyCost =
+        line.requestsPerMonth *
+        perRequestCost(model, line, flags) *
+        committedFactor;
+
+      const savingsMonthly =
+        currentMonthlyCost - estimatedMonthlyCost;
+
+      let qualityTradeoff: string;
+
+      if (model.tier > current.tier) {
+        qualityTradeoff =
+          "Lower capability than your current model, but within your selected quality requirement.";
+      } else if (model.tier < current.tier) {
+        qualityTradeoff =
+          "Higher capability tier than your current model.";
+      } else {
+        qualityTradeoff =
+          "Same quality tier as your current model.";
+      }
+
+      return {
+        modelId: model.modelId,
+        catalogId: model.id,
+        name: model.name,
+        provider: model.provider,
+        tier: model.tier,
+        inputPerM: model.inputPerM,
+        outputPerM: model.outputPerM,
+        estimatedMonthlyCost,
+        currentModelMonthlyCost: currentMonthlyCost,
+        savingsMonthly,
+        savingsPercent:
+          (savingsMonthly / currentMonthlyCost) * 100,
+        qualityTradeoff,
+        sourceUrl: model.sourceUrl,
+      };
+    })
+    .filter((recommendation) => recommendation.savingsMonthly > 0)
+    .sort(
+      (a, b) =>
+        a.estimatedMonthlyCost - b.estimatedMonthlyCost ||
+        a.name.localeCompare(b.name),
+    )
+    .slice(0, limit);
+}

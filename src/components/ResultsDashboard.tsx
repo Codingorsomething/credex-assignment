@@ -1,0 +1,396 @@
+
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  analyzeWorkload,
+  recommendModels,
+} from "../lib/engine";
+import type { WorkloadLine } from "../lib/workload";
+
+interface ResultsDashboardProps {
+  workloads: WorkloadLine[];
+}
+
+const currency = (value: number) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2,
+  }).format(value);
+
+const leverLabels = [
+  { key: "downgrade", label: "Model downgrading" },
+  { key: "routing", label: "Intelligent routing" },
+  { key: "caching", label: "Prompt caching" },
+  { key: "batch", label: "Batch processing" },
+  { key: "committed", label: "Committed capacity" },
+] as const;
+
+export default function ResultsDashboard({
+  workloads,
+}: ResultsDashboardProps) {
+  const [showResults, setShowResults] = useState(false);
+  const [error, setError] = useState("");
+
+  const results = useMemo(() => {
+    if (!showResults || workloads.length === 0) return null;
+
+    try {
+      return {
+        analysis: analyzeWorkload(workloads),
+        recommendations: workloads.map((line) => ({
+          line,
+          models: recommendModels(line, 3),
+        })),
+      };
+    } catch {
+      return null;
+    }
+  }, [showResults, workloads]);
+
+  function runAnalysis() {
+    setError("");
+
+    try {
+      if (workloads.length === 0) {
+        setError("Add at least one workload before analysing.");
+        return;
+      }
+
+      analyzeWorkload(workloads);
+      setShowResults(true);
+    } catch (err) {
+      setShowResults(false);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to analyse your workloads.",
+      );
+    }
+  }
+
+  const analysis = results?.analysis;
+  const maximumLever = analysis
+    ? Math.max(...Object.values(analysis.levers), 0)
+    : 0;
+
+  return (
+    <section className="mt-10 space-y-8">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-xl font-bold text-slate-900">
+              Cost analysis
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Calculate your potential savings using deterministic pricing
+              and optimization rules.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={runAnalysis}
+            className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+          >
+            Analyze workloads
+          </button>
+        </div>
+
+        {error && (
+          <p
+            role="alert"
+            className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+          >
+            {error}
+          </p>
+        )}
+      </div>
+
+      {!analysis && (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-2xl">
+            $
+          </div>
+          <h3 className="mt-4 font-semibold text-slate-900">
+            Your savings report starts here
+          </h3>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+            Add your workloads and click Analyze workloads to see your
+            current spending, optimization opportunities and alternative
+            models.
+          </p>
+        </div>
+      )}
+
+      {analysis && results && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Metric
+              label="Current monthly spend"
+              value={currency(analysis.baselineMonthly)}
+              description="Before optimization"
+            />
+            <Metric
+              label="Optimized monthly spend"
+              value={currency(analysis.optimisedMonthly)}
+              description="After modeled optimizations"
+            />
+            <Metric
+              label="Potential monthly savings"
+              value={currency(analysis.savingsMonthly)}
+              description="Estimated monthly reduction"
+              positive={analysis.savingsMonthly > 0}
+            />
+            <Metric
+              label="Potential annual savings"
+              value={currency(analysis.savingsAnnual)}
+              description="Monthly savings × 12"
+              positive={analysis.savingsAnnual > 0}
+            />
+          </div>
+
+          {analysis.baselineMonthly > 0 && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="font-semibold text-slate-900">
+                  Overall cost reduction
+                </h3>
+                <span className="text-2xl font-bold text-indigo-600">
+                  {(
+                    (analysis.savingsMonthly /
+                      analysis.baselineMonthly) *
+                    100
+                  ).toFixed(1)}
+                  %
+                </span>
+              </div>
+              <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-indigo-600"
+                  style={{
+                    width: `${Math.max(
+                      0,
+                      Math.min(
+                        100,
+                        (analysis.savingsMonthly /
+                          analysis.baselineMonthly) *
+                          100,
+                      ),
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {analysis.savingsMonthly <= 0 && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              No savings were identified under the current assumptions.
+              Your selected models and workload characteristics may already
+              be cost-efficient. No savings have been invented.
+            </div>
+          )}
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <h3 className="text-lg font-semibold text-slate-900">
+              Savings by optimization lever
+            </h3>
+            <p className="mt-1 text-sm text-slate-500">
+              Estimated contribution of each optimization strategy.
+            </p>
+
+            <div className="mt-6 space-y-5">
+              {leverLabels.map((lever) => {
+                const amount = analysis.levers[lever.key];
+                const width =
+                  maximumLever > 0
+                    ? (amount / maximumLever) * 100
+                    : 0;
+
+                return (
+                  <div key={lever.key}>
+                    <div className="mb-2 flex justify-between gap-3 text-sm">
+                      <span className="font-medium text-slate-700">
+                        {lever.label}
+                      </span>
+                      <span className="font-semibold text-slate-900">
+                        {currency(amount)}
+                      </span>
+                    </div>
+                    <div className="h-3 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-indigo-500"
+                        style={{ width: `${width}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <h3 className="text-lg font-semibold text-slate-900">
+              Workload breakdown
+            </h3>
+            <p className="mt-1 text-sm text-slate-500">
+              See how each workload contributes to your overall costs.
+            </p>
+
+            <div className="mt-5 overflow-x-auto">
+              <table className="w-full min-w-[620px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+                    <th className="px-3 py-3">Workload</th>
+                    <th className="px-3 py-3">Current spend</th>
+                    <th className="px-3 py-3">Optimized spend</th>
+                    <th className="px-3 py-3">Savings</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analysis.lines.map((line, index) => (
+                    <tr
+                      key={line.lineId}
+                      className="border-b border-slate-100 last:border-0"
+                    >
+                      <td className="px-3 py-4 font-medium text-slate-800">
+                        Workload {index + 1}
+                      </td>
+                      <td className="px-3 py-4 text-slate-600">
+                        {currency(line.baselineMonthly)}
+                      </td>
+                      <td className="px-3 py-4 text-slate-600">
+                        {currency(line.optimisedMonthly)}
+                      </td>
+                      <td className="px-3 py-4 font-semibold text-emerald-700">
+                        {currency(line.savingsMonthly)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="space-y-5">
+            <div>
+              <h3 className="text-lg font-semibold text-slate-900">
+                Cheaper model alternatives
+              </h3>
+              <p className="mt-1 text-sm text-slate-500">
+                Up to three lower-cost alternatives for each workload,
+                subject to the selected quality requirement.
+              </p>
+            </div>
+
+            {results.recommendations.map(
+              ({ line, models }, index) => (
+                <div
+                  key={line.id}
+                  className="rounded-2xl border border-slate-200 bg-white p-6"
+                >
+                  <h4 className="font-semibold text-slate-900">
+                    Workload {index + 1}
+                  </h4>
+
+                  {models.length === 0 ? (
+                    <p className="mt-3 text-sm text-slate-500">
+                      No cheaper verified-tier alternatives were found
+                      for this workload.
+                    </p>
+                  ) : (
+                    <div className="mt-4 space-y-4">
+                      {models.map((model, modelIndex) => (
+                        <div
+                          key={model.catalogId}
+                          className="rounded-xl border border-slate-100 bg-slate-50 p-4"
+                        >
+                          <div className="flex flex-wrap justify-between gap-3">
+                            <div>
+                              <p className="text-xs font-semibold text-indigo-600">
+                                ALTERNATIVE {modelIndex + 1}
+                              </p>
+                              <h5 className="mt-1 font-semibold text-slate-900">
+                                {model.name}
+                              </h5>
+                              <p className="mt-1 text-xs capitalize text-slate-500">
+                                {model.provider} · Tier {model.tier}
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-bold text-slate-900">
+                                {currency(model.estimatedMonthlyCost)}
+                              </p>
+                              <p className="mt-1 text-xs font-semibold text-emerald-700">
+                                Save {currency(model.savingsMonthly)} / month vs. optimized current model
+                              </p>
+                            </div>
+                          </div>
+
+                          <p className="mt-3 text-xs leading-5 text-slate-600">
+                            {model.qualityTradeoff}
+                          </p>
+
+                          <p className="mt-2 text-xs text-slate-500">
+                            Input: ${model.inputPerM} / 1M tokens · Output:
+                            ${model.outputPerM} / 1M tokens
+                          </p>
+
+                          <a
+                            href={model.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 inline-block text-xs font-semibold text-indigo-600 hover:underline"
+                          >
+                            View pricing source ↗
+                          </a>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ),
+            )}
+          </div>
+
+          <div className="rounded-xl bg-slate-100 p-4 text-xs leading-6 text-slate-600">
+            <strong>Modeling assumptions:</strong> Estimates use the
+            catalogued list prices, a 90% cache hit rate on repeated
+            prefixes, provider batch discounts where available, and a
+            modeled 20% committed-capacity discount. Actual savings depend
+            on provider eligibility, workload behavior, and contract terms.
+            Recommendations are estimates, not guarantees.
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function Metric({
+  label,
+  value,
+  description,
+  positive = false,
+}: {
+  label: string;
+  value: string;
+  description: string;
+  positive?: boolean;
+}) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p className="text-sm font-medium text-slate-500">{label}</p>
+      <p
+        className={`mt-3 text-2xl font-bold ${
+          positive ? "text-emerald-700" : "text-slate-900"
+        }`}
+      >
+        {value}
+      </p>
+      <p className="mt-2 text-xs text-slate-500">{description}</p>
+    </div>
+  );
+}

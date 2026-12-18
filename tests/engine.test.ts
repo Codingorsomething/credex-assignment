@@ -4,6 +4,7 @@ import { pricing } from "../src/data/pricing";
 import {
   analyzeLine,
   perRequestCost,
+  recommendModels,
 } from "../src/lib/engine";
 import type { WorkloadLine } from "../src/lib/workload";
 
@@ -210,5 +211,62 @@ describe("TokenTrim cost engine", () => {
     );
 
     expect(cost).toBeCloseTo(100001 * 0.5 / 1_000_000, 10);
+  });
+
+  it("returns only cheaper alternatives and excludes the current model", () => {
+    const recommendations = recommendModels({
+      ...base,
+      modelId: "openai-gpt-6-2-sol",
+      task: "chat",
+      quality: "good_enough",
+    });
+
+    expect(recommendations.length).toBeLessThanOrEqual(3);
+
+    expect(
+      recommendations.every(
+        (item) =>
+          item.modelId !== "openai-gpt-6-2-sol" &&
+          item.savingsMonthly > 0,
+      ),
+    ).toBe(true);
+  });
+
+  it("respects quality requirements and verified model tiers", () => {
+    const recommendations = recommendModels({
+      ...base,
+      modelId: "anthropic-claude-sonnet-5-5",
+      task: "code",
+      quality: "good_enough",
+    });
+
+    for (const item of recommendations) {
+      const catalogModel = model(item.catalogId);
+
+      expect(catalogModel.tierVerified).toBe(true);
+      expect(catalogModel.tier).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("sorts recommendations by monthly cost and honours the result limit", () => {
+    const recommendations = recommendModels(
+      {
+        ...base,
+        modelId: "openai-gpt-6-2-sol",
+        task: "chat",
+        quality: "good_enough",
+      },
+      2,
+    );
+
+    expect(recommendations.length).toBeLessThanOrEqual(2);
+
+    for (let i = 1; i < recommendations.length; i++) {
+      expect(
+        recommendations[i].estimatedMonthlyCost,
+      ).toBeGreaterThanOrEqual(
+        recommendations[i - 1].estimatedMonthlyCost,
+      );
+    }
   });
 });
