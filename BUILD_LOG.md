@@ -147,5 +147,59 @@
 - The initial deployment uses Vercel, with backend services added incrementally as the remaining MVP features are implemented.
 
 
+## Day 5 — 2026-12-19
+
+**Hours worked:** 5
+
+**Shipped today:**
+- Resolved the Next.js 16 build configuration issue by removing incompatible route configuration exports and verified a successful production build.
+- Audited the Groq-powered `/api/intake` endpoint, including its model configuration, structured JSON schema, extraction prompt, token limits, reasoning effort, and validation logic.
+- Created and configured an Upstash Redis database (`tokentrim-intake`) and added its REST credentials to local environment variables and Vercel.
+- Successfully verified the Upstash connection using a Redis PING request.
+- Implemented application-level rate limiting with a maximum of 5 requests per IP per hour and 100 requests globally per day.
+- Configured Groq requests with low reasoning effort and a 1,500-token completion limit.
+- Tested the intake API with normal, empty, and oversized descriptions, verifying successful extraction and appropriate validation errors.
+- Implemented the AI-powered natural-language intake interface within the existing workload form, including a description textbox, character counter, extraction button, loading state, and error handling.
+- Built an editable AI extraction review interface with inferred-field indicators and explanations for automatically assumed values.
+- Implemented an explicit confirmation step to transfer reviewed AI-extracted workloads into the existing manual workload form.
+- Successfully tested end-to-end extraction using a natural-language description containing a support chatbot and nightly ticket-classification workload. The AI correctly extracted two separate workload lines.
+- Verified that confirming the extracted workloads populated the existing manual form and triggered the deterministic cost engine to recalculate the results.
+- Observed modeled monthly savings of $1,635.12 and annual savings of $19,621.44 for the test scenario, representing an estimated 75.7% cost reduction.
+- Improved form readability by applying consistent dark text styling to input fields.
+- Verified that the original manual workload functionality remained intact by adding and editing additional workload entries.
+- Tested rate-limit fallback behaviour and confirmed that manual workload creation and editing remained available when AI intake was rate-limited.
+- Fixed TypeScript and ESLint issues introduced during implementation.
+- Successfully passed TypeScript type-checking, ESLint, and the Next.js production build.
+- Ran the existing Vitest suite successfully: all 18 tests passed across three test files (1 smoke test, 3 intake-validation tests, and 14 cost-engine tests).
+
+**Learned:**
+- How to integrate a hosted LLM into a Next.js application while keeping API credentials server-side.
+- How to use Upstash Redis for persistent, application-level request limiting.
+- Why structured LLM output requires strict validation before entering application state.
+- Why inferred workload values should be explicitly identified and reviewed by users before cost calculations.
+- How to integrate AI-assisted input without replacing the existing manual workflow or deterministic cost engine.
+- Why application-level rate limits and external provider quotas must be managed separately to control usage and prevent unexpected costs.
+
+**Stuck on:**
+- The configured AI intake rate limit was reached during repeated development testing, preventing additional live extraction requests.
+- Additional live AI testing was paused to conserve provider quota and avoid unnecessary API usage.
+
+**Tomorrow:**
+- Complete automated coverage for AI intake validation, failure handling, and rate-limit behaviour.
+- Verify graceful fallback for failed, timed-out, and invalid AI responses.
+- Finalize the required engineering and product documentation.
+- Complete the README with screenshots, demo video, quick-start instructions, environment variables, design decisions, and deployment details.
+- Run the final quality checks, commit and push the completed implementation, verify GitHub Actions, and confirm the latest Vercel deployment.
+
+**Assumptions:**
+- AI intake is responsible only for extracting structured workload information. All cost calculations and optimization recommendations remain deterministic.
+- Missing workload details may be inferred conservatively, but inferred values must be identified and reviewed by users before confirmation.
+- Application-level limits are set to 5 requests per IP per hour and 100 requests globally per day. These do not override external Groq or Upstash quotas.
+- Manual workload entry remains available when AI intake is unavailable or rate-limited.
+- A 2,000-character input limit and a 1,500-token completion limit are used to control request size and usage.
+- Mocked responses are preferred for repeated interface and automated testing to minimize unnecessary live API calls.
+- Savings displayed for test workloads are estimates based on extracted assumptions and published pricing, not guaranteed real-world savings.
+
+
 
 

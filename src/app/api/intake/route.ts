@@ -10,8 +10,8 @@ const MAX_INPUT_LENGTH = 2000;
 const REQUEST_TIMEOUT_MS = 10_000;
 
 // Conservative application-level limits, below Groq's published free limits.
-const MAX_REQUESTS_PER_MINUTE = 8;
-const MAX_REQUESTS_PER_DAY = 80;
+const MAX_REQUESTS_PER_HOUR = 5;
+const MAX_REQUESTS_PER_DAY = 100;
 
 const fields = [
   "modelId",
@@ -133,31 +133,34 @@ async function checkAbuseLimits(ip: string): Promise<boolean> {
     throw new Error("Rate limiting is not configured.");
   }
 
+  const now = new Date();
+  const hour = Math.floor(Date.now() / 3_600_000);
+  const date = now.toISOString().slice(0, 10);
+
   const script = `
-    local minuteCount = redis.call("INCR", KEYS[1])
-    if minuteCount == 1 then
-      redis.call("EXPIRE", KEYS[1], 60)
+    local hourlyCount = tonumber(redis.call("GET", KEYS[1]) or "0")
+    local dailyCount = tonumber(redis.call("GET", KEYS[2]) or "0")
+
+    if hourlyCount >= tonumber(ARGV[1]) then
+      return 0
     end
 
-    local dailyCount = redis.call("INCR", KEYS[2])
+    if dailyCount >= tonumber(ARGV[2]) then
+      return 0
+    end
+
+    hourlyCount = redis.call("INCR", KEYS[1])
+    if hourlyCount == 1 then
+      redis.call("EXPIRE", KEYS[1], 3600)
+    end
+
+    dailyCount = redis.call("INCR", KEYS[2])
     if dailyCount == 1 then
       redis.call("EXPIRE", KEYS[2], 86400)
     end
 
-    if minuteCount > tonumber(ARGV[1]) then
-      return 0
-    end
-
-    if dailyCount > tonumber(ARGV[2]) then
-      return 0
-    end
-
     return 1
   `;
-
-  const now = new Date();
-  const date = now.toISOString().slice(0, 10);
-  const minute = Math.floor(Date.now() / 60_000);
 
   const response = await fetch(url, {
     method: "POST",
@@ -169,9 +172,9 @@ async function checkAbuseLimits(ip: string): Promise<boolean> {
       "EVAL",
       script,
       "2",
-      `tokenTrim:intake:minute:${ip}:${minute}`,
-      `tokenTrim:intake:daily:${date}`,
-      String(MAX_REQUESTS_PER_MINUTE),
+      `tokenTrim:intake:hourly:${ip}:${hour}`,
+       `tokenTrim:intake:daily:${date}`,
+      String(MAX_REQUESTS_PER_HOUR),
       String(MAX_REQUESTS_PER_DAY),
     ]),
     cache: "no-store",
@@ -264,7 +267,8 @@ export async function POST(request: NextRequest) {
         body: JSON.stringify({
           model,
           temperature: 0,
-          max_completion_tokens: 2500,
+          reasoning_effort: "low",
+	  max_completion_tokens: 1500,
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
             {
@@ -287,11 +291,14 @@ export async function POST(request: NextRequest) {
     }
 
     if (!groqResponse.ok) {
-      return jsonError(
-        "AI intake is temporarily unavailable. Please use manual entry.",
-        502,
-      );
-    }
+  const errorDetails = await groqResponse.text();
+  console.error("Groq API error:", groqResponse.status, errorDetails);
+
+  return jsonError(
+    "AI intake is temporarily unavailable. Please use manual entry.",
+    502,
+  );
+}
 
     const groqData = await groqResponse.json();
 
@@ -319,8 +326,30 @@ export async function POST(request: NextRequest) {
     ) {
       return jsonError("AI returned an invalid workload structure.", 502);
     }
+    const parsedWorkloads = parsed.workloads;
+    const validInferredFields = parsed.inferredFields.every(
+  (item: unknown) => {
+    if (typeof item !== "object" || item === null) return false;
 
-    const workloadsWithIds = parsed.workloads.map((line: unknown) => ({
+    const field = item as Record<string, unknown>;
+
+    return (
+      Number.isInteger(field.lineIndex) &&
+      (field.lineIndex as number) >= 0 &&
+      (field.lineIndex as number) < parsedWorkloads.length &&
+      typeof field.field === "string" &&
+      fields.includes(field.field as (typeof fields)[number]) &&
+      typeof field.reason === "string" &&
+      field.reason.trim().length > 0
+    );
+  },
+);
+
+if (!validInferredFields) {
+  return jsonError("AI returned invalid inference metadata.", 502);
+}
+
+    const workloadsWithIds = parsedWorkloads.map((line: unknown) => ({
       ...(typeof line === "object" && line !== null ? line : {}),
       id: randomUUID(),
     }));
@@ -343,10 +372,17 @@ export async function POST(request: NextRequest) {
       return jsonError("AI intake timed out. Please use manual entry.", 504);
     }
 
-    if (error instanceof Error && error.message.includes("Rate limiting")) {
-      return jsonError("AI intake is not enabled until rate limiting is configured.", 503);
-    }
-
+    if (
+  error instanceof Error &&
+  (error.message.includes("Rate limiting") ||
+    error.message.includes("Rate-limit"))
+) {
+  return jsonError(
+    "AI intake is paused. Please use the manual form.",
+    503,
+  );
+}
+console.error("Intake route error:", error);
     return jsonError(
       "AI intake is temporarily unavailable. Please use manual entry.",
       503,
