@@ -442,7 +442,7 @@ function confirmExtractedWorkloads() {
                     task: event.target.value as TaskType,
                   })
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm !text-slate-900 opacity-100"
               >
                 {tasks.map((task) => (
   <option
@@ -476,7 +476,7 @@ function confirmExtractedWorkloads() {
                     quality: event.target.value as QualityReq,
                   })
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm !text-slate-900 opacity-100"
               >
                 {qualityOptions.map((option) => (
   <option
@@ -725,7 +725,7 @@ function confirmExtractedWorkloads() {
                       task: event.target.value as TaskType,
                     })
                   }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm !text-slate-900 opacity-100 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 >
                   {tasks.map((task) => (
   <option
@@ -754,7 +754,7 @@ function confirmExtractedWorkloads() {
                       quality: event.target.value as QualityReq,
                     })
                   }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm !text-slate-900 opacity-100 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 >
                   {qualityOptions.map((option) => (
   <option
