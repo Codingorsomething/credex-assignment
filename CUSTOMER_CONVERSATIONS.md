@@ -14,11 +14,11 @@ Three genuine customer-discovery conversations conducted during the TokenTrim re
 
 
 
-\*\*Profile:\*\* AI graduate currently building AI/ML research projects and applications.  
+\*\*Profile:\*\* AI graduate currently building AI/ML research projects and applications.
 
-\*\*Company stage:\*\* Independent/student project work; no company affiliation disclosed.  
+\*\*Company stage:\*\* Independent/student project work; no company affiliation disclosed.
 
-\*\*LLM provider:\*\* Anthropic Claude (primarily Opus).  
+\*\*LLM provider:\*\* Anthropic Claude (primarily Opus).
 
 \*\*Approximate monthly spend:\*\* ₹2,400.
 
@@ -60,11 +60,11 @@ They are also exploring prompt caching and prompt optimisation. When asked about
 
 
 
-\*\*Profile:\*\* Currently working in technology and independently developing an AI-powered study assistant.  
+\*\*Profile:\*\* Currently working in technology and independently developing an AI-powered study assistant.
 
-\*\*Company stage:\*\* Individual project; no company affiliation disclosed.  
+\*\*Company stage:\*\* Individual project; no company affiliation disclosed.
 
-\*\*LLM provider:\*\* OpenAI API.  
+\*\*LLM provider:\*\* OpenAI API.
 
 \*\*Approximate monthly spend:\*\* Approximately ₹1,000 across LLM usage; approximately ₹830 reported for the OpenAI API.
 
@@ -106,11 +106,11 @@ When asked whether they would use a tool recommending cheaper models and cost-sa
 
 
 
-\*\*Profile:\*\* Builds AI-based projects and has experimented with multiple LLMs and token-saving techniques.  
+\*\*Profile:\*\* Builds AI-based projects and has experimented with multiple LLMs and token-saving techniques.
 
-\*\*Company stage:\*\* Project-based development; no company affiliation disclosed.  
+\*\*Company stage:\*\* Project-based development; no company affiliation disclosed.
 
-\*\*LLM usage:\*\* Claude Pro subscription, with previous experimentation using Gemini's free API.  
+\*\*LLM usage:\*\* Claude Pro subscription, with previous experimentation using Gemini's free API.
 
 \*\*Approximate monthly spend:\*\* Not disclosed.
 
