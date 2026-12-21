@@ -445,10 +445,14 @@ function confirmExtractedWorkloads() {
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
               >
                 {tasks.map((task) => (
-                  <option key={task.value} value={task.value}>
-                    {task.label}
-                  </option>
-                ))}
+  <option
+    key={task.value}
+    value={task.value}
+    className="bg-white text-slate-900"
+  >
+    {task.label}
+  </option>
+))}
               </select>
               {isInferred("task") && (
                 <span className="text-xs font-medium text-amber-700">
@@ -475,10 +479,14 @@ function confirmExtractedWorkloads() {
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
               >
                 {qualityOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
+  <option
+    key={option.value}
+    value={option.value}
+    className="bg-white text-slate-900"
+  >
+    {option.label}
+  </option>
+))}
               </select>
               {isInferred("quality") && (
                 <span className="text-xs font-medium text-amber-700">
@@ -720,10 +728,14 @@ function confirmExtractedWorkloads() {
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 >
                   {tasks.map((task) => (
-                    <option key={task.value} value={task.value}>
-                      {task.label}
-                    </option>
-                  ))}
+  <option
+    key={task.value}
+    value={task.value}
+    className="bg-white text-slate-900"
+  >
+    {task.label}
+  </option>
+))}
                 </select>
               </div>
 
@@ -745,10 +757,14 @@ function confirmExtractedWorkloads() {
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 >
                   {qualityOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
+  <option
+    key={option.value}
+    value={option.value}
+    className="bg-white text-slate-900"
+  >
+    {option.label}
+  </option>
+))}
                 </select>
               </div>
 
