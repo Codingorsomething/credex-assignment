@@ -165,7 +165,7 @@ if (
     }
 
     const reportUrl = `${
-  process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
+ process.env.SITE_URL || new URL(request.url).origin
 }/r/${reportSlug}`;
 
 let emailSent = false;
