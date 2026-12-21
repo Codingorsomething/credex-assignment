@@ -364,11 +364,15 @@ function confirmExtractedWorkloads() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Model
-              </label>
-              <select
-                value={line.modelId}
+             <label
+  htmlFor={`extracted-model-${line.id}`}
+  className="mb-1 block text-sm font-medium text-slate-700"
+>
+  Model
+</label>
+<select
+  id={`extracted-model-${line.id}`}
+  value={line.modelId}
                 onChange={(event) =>
                   updateExtractedWorkload(line.id, {
                     modelId: event.target.value,
@@ -397,11 +401,15 @@ function confirmExtractedWorkloads() {
               ] as const
             ).map(([field, label]) => (
               <div key={field}>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {label}
-                </label>
-                <input
-                  type="number"
+                <label
+  htmlFor={`extracted-${field}-${line.id}`}
+  className="mb-1 block text-sm font-medium text-slate-700"
+>
+  {label}
+</label>
+<input
+  id={`extracted-${field}-${line.id}`}
+  type="number"
                   min="0"
                   value={line[field]}
                   onChange={(event) =>
@@ -420,11 +428,15 @@ function confirmExtractedWorkloads() {
             ))}
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Task type
-              </label>
-              <select
-                value={line.task}
+              <label
+  htmlFor={`task-type-${line.id}`}
+  className="mb-2 block text-sm font-medium text-slate-700"
+>
+  Task type
+</label>
+<select
+  id={`task-type-${line.id}`}
+  value={line.task}
                 onChange={(event) =>
                   updateExtractedWorkload(line.id, {
                     task: event.target.value as TaskType,
@@ -446,11 +458,15 @@ function confirmExtractedWorkloads() {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Quality requirement
-              </label>
-              <select
-                value={line.quality}
+             <label
+  htmlFor={`quality-${line.id}`}
+  className="mb-2 block text-sm font-medium text-slate-700"
+>
+  Quality requirement
+</label>
+<select
+  id={`quality-${line.id}`}
+  value={line.quality}
                 onChange={(event) =>
                   updateExtractedWorkload(line.id, {
                     quality: event.target.value as QualityReq,
@@ -478,11 +494,15 @@ function confirmExtractedWorkloads() {
               ] as const
             ).map(([field, label]) => (
               <div key={field}>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {label}
-                </label>
-                <input
-                  type="number"
+                <label
+  htmlFor={`extracted-share-${field}-${line.id}`}
+  className="mb-1 block text-sm font-medium text-slate-700"
+>
+  {label}
+</label>
+<input
+  id={`extracted-share-${field}-${line.id}`}
+  type="number"
                   min="0"
                   max="100"
                   value={line[field] * 100}
@@ -590,11 +610,15 @@ function confirmExtractedWorkloads() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Model
-                </label>
-                <select
-                  value={line.modelId}
+                <label
+  htmlFor={`workload-model-${line.id}`}
+  className="mb-2 block text-sm font-medium text-slate-700"
+>
+  Model
+</label>
+<select
+  id={`workload-model-${line.id}`}
+  value={line.modelId}
                   onChange={(event) =>
                     handleModelChange(line.id, event.target.value)
                   }
@@ -610,11 +634,15 @@ function confirmExtractedWorkloads() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Monthly API requests
-                </label>
-                <input
-                  type="number"
+                <label
+  htmlFor={`requests-${line.id}`}
+  className="mb-2 block text-sm font-medium text-slate-700"
+>
+  Monthly API requests
+</label>
+<input
+  id={`requests-${line.id}`}
+  type="number"
                   min="0"
                   value={line.requestsPerMonth}
                   onChange={(event) =>
@@ -624,16 +652,20 @@ function confirmExtractedWorkloads() {
                       event.target.value,
                     )
                   }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-indigoring-indigo-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Average input tokens per request
-                </label>
-                <input
-                  type="number"
+                <label
+  htmlFor={`input-tokens-${line.id}`}
+  className="mb-2 block text-sm font-medium text-slate-700"
+>
+  Average input tokens per request
+</label>
+<input
+  id={`input-tokens-${line.id}`}
+  type="number"
                   min="0"
                   value={line.inputTokens}
                   onChange={(event) =>
@@ -643,16 +675,20 @@ function confirmExtractedWorkloads() {
                       event.target.value,
                     )
                   }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-indigoring-indigo-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Average output tokens per request
-                </label>
-                <input
-                  type="number"
+                <label
+  htmlFor={`output-tokens-${line.id}`}
+  className="mb-2 block text-sm font-medium text-slate-700"
+>
+  Average output tokens per request
+</label>
+<input
+  id={`output-tokens-${line.id}`}
+  type="number"
                   min="0"
                   value={line.outputTokens}
                   onChange={(event) =>
@@ -662,16 +698,20 @@ function confirmExtractedWorkloads() {
                       event.target.value,
                     )
                   }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-indigoring-indigo-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Task type
-                </label>
-                <select
-                  value={line.task}
+                <label
+  htmlFor={`workload-task-${line.id}`}
+  className="mb-2 block text-sm font-medium text-slate-700"
+>
+  Task type
+</label>
+<select
+  id={`workload-task-${line.id}`}
+  value={line.task}
                   onChange={(event) =>
                     updateWorkload(line.id, {
                       task: event.target.value as TaskType,
@@ -688,11 +728,15 @@ function confirmExtractedWorkloads() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Quality requirement
-                </label>
-                <select
-                  value={line.quality}
+                <label
+  htmlFor={`workload-quality-${line.id}`}
+  className="mb-2 block text-sm font-medium text-slate-700"
+>
+  Quality requirement
+</label>
+<select
+  id={`workload-quality-${line.id}`}
+  value={line.quality}
                   onChange={(event) =>
                     updateWorkload(line.id, {
                       quality: event.target.value as QualityReq,
@@ -709,11 +753,15 @@ function confirmExtractedWorkloads() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Repeated-prefix share (%)
-                </label>
-                <input
-                  type="number"
+                <label
+  htmlFor={`workload-cached-share-${line.id}`}
+  className="mb-2 block text-sm font-medium text-slate-700"
+>
+  Repeated-prefix share (%)
+</label>
+<input
+  id={`workload-cached-share-${line.id}`}
+  type="number"
                   min="0"
                   max="100"
                   value={line.cachedPrefixShare * 100}
@@ -724,7 +772,7 @@ function confirmExtractedWorkloads() {
                       event.target.value,
                     )
                   }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-indigoring-indigo-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 />
                 <p className="mt-1 text-xs text-slate-500">
                   How much of your input is repeated across requests?
@@ -732,11 +780,15 @@ function confirmExtractedWorkloads() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Batch-eligible share (%)
-                </label>
-                <input
-                  type="number"
+                <label
+  htmlFor={`workload-batch-share-${line.id}`}
+  className="mb-2 block text-sm font-medium text-slate-700"
+>
+  Batch-eligible share (%)
+</label>
+<input
+  id={`workload-batch-share-${line.id}`}
+  type="number"
                   min="0"
                   max="100"
                   value={line.batchableShare * 100}
@@ -747,7 +799,7 @@ function confirmExtractedWorkloads() {
                       event.target.value,
                     )
                   }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-indigoring-indigo-100"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 />
                 <p className="mt-1 text-xs text-slate-500">
                   What share of requests can tolerate asynchronous processing?
