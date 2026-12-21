@@ -2,169 +2,171 @@
 
 
 
-\## Research context
+Three genuine customer-discovery conversations conducted during the TokenTrim research process. The interviews explored LLM usage, API expenditure, cost-monitoring practices, optimisation attempts, and trust in automated recommendations.
 
 
 
-These conversations were conducted during early customer discovery for TokenTrim. The goal was to understand how students and people building AI-powered projects manage LLM costs, choose models, and decide whether paid API access is worthwhile.
+\*Note: Company names and company stages were not provided by the interviewees. These details have not been assumed.\*
 
 
 
-An important pattern emerged: \*\*API costs can discourage potential users from purchasing API access at all.\*\* Instead, some users rely on free API tiers or paid chatbot subscriptions. This is relevant to TokenTrim because the problem is not only reducing the bills of existing API customers; it is also helping potential customers understand API pricing, compare alternatives, and decide whether paying for API access makes financial sense.
+\## 1. Madhulika — AI Graduate and AI/ML Project Developer
 
 
 
-\*\*Qualification note:\*\* These are genuine exploratory conversations, but the participants have not been established as three qualifying paid-API customers. Subscription payments are recorded separately from API expenditure.
+\*\*Profile:\*\* AI graduate currently building AI/ML research projects and applications.  
 
+\*\*Company stage:\*\* Independent/student project work; no company affiliation disclosed.  
 
+\*\*LLM provider:\*\* Anthropic Claude (primarily Opus).  
 
-\---
+\*\*Approximate monthly spend:\*\* ₹2,400.
 
 
 
-\## 1. Vaisakh Narayanan
+Madhulika is working on AI/ML research projects involving 5G/6G network security and AI-powered applications. Her team primarily uses Claude Opus for complex reasoning, code generation, debugging, and research assistance.
 
 
 
-\*\*Role:\*\* Fourth-year student  
+She explained that they manually monitor API usage, token consumption, and monthly expenditure through the Anthropic Console, without a dedicated cost-monitoring tool.
 
-\*\*Company stage:\*\* Student / independent project work  
 
-\*\*Approximate monthly spend:\*\* ₹3,950 on subscriptions (approximately ₹1,950 for Gemini Pro and ₹2,000 monthly equivalent for Claude Pro). API expenditure was not reported.
 
+Three notable statements from the conversation were:
 
 
-Vaisakh uses AI tools for hackathon projects, including GHCI, and for training an ML-based speech-detection model assigned by college. He currently relies on Gemini Pro and Claude Pro subscriptions rather than reporting direct API usage.
 
+\- "We spend approximately ₹2,400 per month on Anthropic's LLM services."
 
+\- "We currently do not use any dedicated cost-monitoring tools."
 
-He explained that he does not actively monitor costs once he has paid for a subscription, saying, “really cant. once done i dont check”. Before getting paid subscriptions, he used free models and was more conscious of token usage. He has not experimented with prompt caching or cheaper API models.
+\- "We have explored switching to Claude Sonnet and Claude Haiku for simpler tasks while reserving Opus for complex tasks."
 
 
 
-One thing that stood out was his strong interest in reducing AI-related expenses. When asked about a tool that could help reduce spending, he responded, “is there a way to reduce spending?” and described the idea as “MUCH NEEDED.”
+They are also exploring prompt caching and prompt optimisation. When asked about automated recommendations, she responded positively, saying they would benefit from tracking expenditure and identifying savings without compromising output quality.
 
 
 
-\*\*Most surprising finding:\*\* Even someone already paying for multiple AI subscriptions is interested in reducing costs but does not actively track usage or explore optimisation techniques.
+\*\*Most surprising finding:\*\* Even an AI graduate working on technically advanced projects still relies on manual expenditure monitoring.
 
 
 
-\*\*Product implication:\*\* TokenTrim should make cost-saving opportunities easy to understand, rather than expecting users to monitor usage or understand optimisation techniques themselves. It should also explain the potential value of API-based workflows compared with subscription-based alternatives.
+\*\*Product impact:\*\* Reinforced the importance of workload-based recommendations, model comparisons, and practical cost-saving strategies that preserve quality.
 
 
 
-\---
+\## 2. Mahadhii — Technology Professional and AI Study Assistant Developer
 
 
 
-\## 2. Priyanka
+\*\*Profile:\*\* Currently working in technology and independently developing an AI-powered study assistant.  
 
+\*\*Company stage:\*\* Individual project; no company affiliation disclosed.  
 
+\*\*LLM provider:\*\* OpenAI API.  
 
-\*\*Role:\*\* Second-year student and AI project developer  
+\*\*Approximate monthly spend:\*\* Approximately ₹1,000 across LLM usage; approximately ₹830 reported for the OpenAI API.
 
-\*\*Company stage:\*\* Student / independent project work  
 
-\*\*Approximate monthly spend:\*\* Pays for Claude Ultra and ChatGPT Plus subscriptions. Separate API expenditure was not confirmed; she described it as minimal and said she primarily uses free tiers.
 
+Mahadhii is building an AI study assistant and has purchased OpenAI API access. They monitor expenditure using the built-in OpenAI dashboard rather than a dedicated cost-monitoring platform.
 
 
-Priyanka builds projects for hackathons, internships, and college work. She uses Claude Code for development, debugging, architecture, feature implementation, and integrating LLM APIs. One example is SOC Sentinel, an AI-powered cybersecurity platform designed to analyse incidents, correlate evidence, and investigate attacks.
 
+They have experimented with prompt caching to reduce expenditure but are uncertain about how effective their optimisation attempts actually are.
 
 
-She does not use a dedicated tool to monitor spending and instead checks platform dashboards and rate limits. She tries to use cheaper models for simpler tasks and reserves more powerful models for complex reasoning, coding, and debugging. She has not explored prompt caching or other advanced optimisation techniques.
 
+Some direct statements from the conversation were:
 
 
-She said, “I don’t really use a dedicated tool to monitor my spending.” She also explained, “I try to use less expensive models for simpler tasks and reserve more powerful models for complex reasoning, coding and debugging.”
 
+\- "It roughly costs 830 rupees per month."
 
+\- "I typically monitor my spending through the built in open ai dashboard."
 
-She would trust an optimisation tool if it explained its recommendations, estimated savings, and compared model quality. In her words, “I'd trust a tool like that if it could explain its recommendations and show the estimated savings and compare the quality of outputs across different models.”
+\- "I have tried cutting costs by prompt catching but I am not sure as to how effective my prompts are."
 
 
 
-\*\*Most surprising finding:\*\* She pointed out that choosing a model depends heavily on the task, and that users need to understand which model is appropriate for which workload.
+When asked whether they would use a tool recommending cheaper models and cost-saving strategies, Mahadhii expressed interest, provided that response quality remained intact.
 
 
 
-\*\*Product implication:\*\* TokenTrim should provide task-specific recommendations, transparent savings estimates, and quality trade-offs rather than simply recommending the cheapest model.
+\*\*Most surprising finding:\*\* They had already attempted optimisation but lacked confidence in whether it was producing meaningful savings.
 
 
 
-\---
+\*\*Product impact:\*\* Highlighted the need to communicate estimated savings clearly and make optimisation strategies measurable rather than simply recommending that users change prompts or models.
 
 
 
-\## 3. Yaswant
+\## 3. Yaswant — AI Project Builder and LLM User
 
 
 
-\*\*Role:\*\* Fourth-year student and startup founder  
+\*\*Profile:\*\* Builds AI-based projects and has experimented with multiple LLMs and token-saving techniques.  
 
-\*\*Company stage:\*\* Early-stage startup / founder-led projects  
+\*\*Company stage:\*\* Project-based development; no company affiliation disclosed.  
 
-\*\*Approximate monthly spend:\*\* Claude Pro subscription; separate paid API expenditure was not reported.
+\*\*LLM usage:\*\* Claude Pro subscription, with previous experimentation using Gemini's free API.  
 
+\*\*Approximate monthly spend:\*\* Not disclosed.
 
 
-Yaswant works on AI-related projects but generally avoids direct API usage because he considers it expensive. He currently uses Claude Pro instead. He explained his decision clearly: “I don't really use APIs ik they are costly so i got the claude pro plan”.
 
+Yaswant explained that he avoids paid API usage because he considers it expensive and instead uses Claude Pro. He reported using models such as Opus and Sonnet and described substantial token usage, although the exact period and context were not clarified.
 
 
-He previously experimented with the free Gemini API for an automatic LLM trader project. However, he found that the model quality was not sufficient for his requirements, while the more capable paid models were too expensive for him. As a result, he abandoned the project. He described this experience by saying, “the good ones were paid so I gave up”.
 
+He also experimented with Gemini's free API while developing an automatic LLM trader project. However, he was dissatisfied with the model quality and abandoned the approach because stronger alternatives required payment.
 
 
-He has also tried using plugins and skills to reduce token consumption. However, he was sceptical about trusting an automated tool to recommend cheaper models. He prefers researching alternatives and making the decision himself, stating, “No I won't trust them I will do my own research and choose alternatives for cheaper models”.
 
+Three direct statements captured his experience:
 
 
-\*\*Most surprising finding:\*\* API pricing did not just make him want to optimise an existing bill; it influenced his decision not to use paid APIs and contributed to abandoning a project.
 
+\- "I don't really use APIs if they are costly so i got the claude pro plan."
 
+\- "I tried using geminis free api for one of my project it was trying to build on automatic llm trader but it was really bad model and good ones were paid so I gave up."
 
-\*\*Product implication:\*\* TokenTrim needs to earn users' trust. Recommendations should show the reasoning, pricing comparison, estimated savings, and quality trade-offs, while allowing users to review and choose alternatives themselves.
+\- "No I won't trust them I will do my own research and choose alternatives for cheaper models."
 
 
 
-\---
+He also mentioned experimenting with plugins and skills to reduce token consumption.
 
 
 
-\## Overall Customer Discovery Findings
+\*\*Most surprising finding:\*\* Yaswant explicitly rejected automated recommendations, preferring independent research and decision-making.
 
 
 
-A recurring theme across these conversations was that \*\*the cost of accessing capable models can discourage users from adopting paid APIs\*\*. Participants described relying on subscriptions or free tiers, even when they were building projects that involved LLMs.
+\*\*Product impact:\*\* Reinforced that CREDEX must provide transparent pricing comparisons, explain its recommendations, and let users retain control. Cheapest-model recommendations alone are insufficient when quality and trust matter.
 
 
 
-The conversations suggest three important problems:
+\## Overall Customer Discovery Takeaways
 
 
 
-1\. \*\*API affordability is an adoption barrier:\*\* Some users avoid paid API keys because they expect the costs to be high. One participant specifically chose Claude Pro instead of using APIs because of their cost, while another abandoned a project after finding that the capable models were paid.
+Across these conversations, three recurring themes emerged:
 
-2\. \*\*Users need help understanding the economics:\*\* Potential customers may not know whether paying for API access is worthwhile for their workload, which model offers suitable quality, or how much they could save by switching.
 
-3\. \*\*Trust and transparency matter:\*\* Users do not necessarily want an automated tool to make model choices for them. They want clear explanations, estimated savings, quality comparisons, and control over the final decision.
 
+1\. \*\*Cost visibility:\*\* Users rely on provider dashboards and manual monitoring rather than dedicated optimisation tools.
 
+2\. \*\*Quality versus cost:\*\* Users are interested in reducing expenditure but do not want weaker model outputs.
 
-\### What this means for TokenTrim
+3\. \*\*Trust and transparency:\*\* Automated recommendations need clear explanations and should support independent user decisions.
 
 
 
-These findings strengthen the project's problem hypothesis: the opportunity is not limited to helping existing API customers reduce their bills. TokenTrim can also help developers and small teams understand API costs before committing to paid usage.
+These findings influenced CREDEX's focus on workload-based cost estimation, model alternatives, transparent savings breakdowns, and quality-aware recommendations.
 
 
 
-The product should therefore focus on transparent cost estimates, task-based model comparisons, realistic savings calculations, and clear explanations of quality trade-offs. Rather than automatically pushing users towards the cheapest model, it should help them make an informed decision about whether an API, model, or optimisation strategy is worth using.
-
-
-
-\*\*Research limitation:\*\* These three conversations provide useful supplementary evidence about API cost concerns and adoption barriers. They do not replace the assignment's requirement to interview three people who pay for LLM APIs. Further conversations with developers, founders, or engineering leads whose organisations pay API bills are still needed.
+The interviews are early qualitative research and are not representative of the wider LLM developer market. Yaswant's experience is included as supplementary research because he primarily uses a subscription rather than paid API access.
 
