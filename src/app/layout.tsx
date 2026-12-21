@@ -14,6 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://token-trim-pi.vercel.app"),
   title: "TokenTrim | LLM Cost Optimizer",
   description:
     "Understand your LLM API spending and discover practical ways to reduce costs.",

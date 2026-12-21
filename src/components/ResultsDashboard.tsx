@@ -32,7 +32,19 @@ export default function ResultsDashboard({
 }: ResultsDashboardProps) {
   const [analyzedWorkloads, setAnalyzedWorkloads] = useState<WorkloadLine[] | null>(null);
 const [error, setError] = useState("");
-
+const [shareUrl, setShareUrl] = useState("");
+const [sharing, setSharing] = useState(false);
+const [shareError, setShareError] = useState("");
+const [copied, setCopied] = useState(false);
+const [leadEmail, setLeadEmail] = useState("");
+const [leadCompany, setLeadCompany] = useState("");
+const [leadRole, setLeadRole] = useState("");
+const [leadSpendBand, setLeadSpendBand] = useState("");
+const [leadSubmitting, setLeadSubmitting] = useState(false);
+const [leadMessage, setLeadMessage] = useState("");
+const [leadError, setLeadError] = useState("");
+const [showLeadForm, setShowLeadForm] = useState(false);
+const [priceAlertOptIn, setPriceAlertOptIn] = useState(false);
 const isOutdated =
   analyzedWorkloads !== null &&
   JSON.stringify(workloads) !== JSON.stringify(analyzedWorkloads);
@@ -70,6 +82,92 @@ function runAnalysis() {
         ? err.message
         : "Unable to analyse your workloads.",
     );
+  }
+}
+
+async function createShareableReport() {
+  if (!analyzedWorkloads || isOutdated) {
+    setShareError("Please analyse your latest workloads first.");
+    return;
+  }
+
+  setSharing(true);
+  setShareError("");
+  setShareUrl("");
+
+  try {
+    const response = await fetch("/api/report", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        workloads: analyzedWorkloads,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.slug) {
+      throw new Error(data.error || "Could not create your report.");
+    }
+
+    setShareUrl(`${window.location.origin}/r/${data.slug}`);
+    setShowLeadForm(true);
+  } catch (err) {
+    setShareError(
+      err instanceof Error
+        ? err.message
+        : "Unable to create a shareable report.",
+    );
+  } finally {
+    setSharing(false);
+  }
+}
+async function submitLead(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+
+  setLeadSubmitting(true);
+  setLeadMessage("");
+  setLeadError("");
+
+  try {
+    const reportSlug = shareUrl.split("/r/").pop();
+
+    const response = await fetch("/api/lead", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: leadEmail,
+        company: leadCompany,
+        role: leadRole,
+        spendBand: leadSpendBand,
+        reportSlug,
+        priceAlertOptIn,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Could not submit your details.");
+    }
+
+    setLeadMessage("Thanks! Your details have been submitted.");
+    setLeadEmail("");
+    setLeadCompany("");
+    setLeadRole("");
+    setLeadSpendBand("");
+  } catch (err) {
+    setLeadError(
+      err instanceof Error
+        ? err.message
+        : "Something went wrong. Please try again.",
+    );
+  } finally {
+    setLeadSubmitting(false);
   }
 }
 
@@ -134,6 +232,178 @@ function runAnalysis() {
 
       {analysis && results && (
         <>
+          <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-6">
+  <h3 className="text-lg font-bold text-slate-900">
+    Share your optimization report
+  </h3>
+
+  <p className="mt-1 text-sm text-slate-600">
+    Create a public link to your results without exposing personal information.
+  </p>
+
+  <button
+    type="button"
+    onClick={createShareableReport}
+    disabled={sharing || isOutdated}
+    className="mt-4 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+  >
+    {sharing ? "Creating report..." : "Generate shareable link"}
+  </button>
+
+  {shareError && (
+    <p role="alert" className="mt-3 text-sm text-red-700">
+      {shareError}
+    </p>
+  )}
+
+  {shareUrl && (
+    <div className="mt-4 space-y-2">
+      <p className="text-sm font-medium text-emerald-700">
+        Your report is ready!
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <input
+          aria-label="Shareable report URL"
+          readOnly
+          value={shareUrl}
+          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+        />
+       <button
+  type="button"
+  onClick={async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setShareError("Could not copy the link. Please copy it manually.");
+    }
+  }}
+  className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+>
+  {copied ? "✓ Copied!" : "Copy link"}
+</button>
+      </div>
+    </div>
+  )}
+</div>
+{shareUrl && showLeadForm && (
+  <section className="rounded-2xl border border-slate-200 bg-white p-6">
+    <h3 className="text-xl font-bold text-slate-900">
+      Get more from your AI infrastructure
+    </h3>
+
+    <p className="mt-2 text-sm text-slate-600">
+      Leave your details to discuss your optimization opportunities and
+      receive your report.
+    </p>
+
+    <form onSubmit={submitLead} className="mt-5 space-y-4">
+      <div>
+        <label htmlFor="lead-email" className="mb-1 block text-sm font-medium text-slate-700">
+          Work email *
+        </label>
+        <input
+          id="lead-email"
+          type="email"
+          required
+          maxLength={254}
+          value={leadEmail}
+          onChange={(event) => setLeadEmail(event.target.value)}
+          placeholder="you@company.com"
+          className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="lead-company" className="mb-1 block text-sm font-medium text-slate-700">
+            Company (optional)
+          </label>
+          <input
+            id="lead-company"
+            type="text"
+            maxLength={100}
+            value={leadCompany}
+            onChange={(event) => setLeadCompany(event.target.value)}
+            placeholder="Company name"
+            className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="lead-role" className="mb-1 block text-sm font-medium text-slate-700">
+            Your role (optional)
+          </label>
+          <input
+            id="lead-role"
+            type="text"
+            maxLength={100}
+            value={leadRole}
+            onChange={(event) => setLeadRole(event.target.value)}
+            placeholder="e.g. Engineering Lead"
+            className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          />
+        </div>
+      </div>
+       <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+  <input
+    id="price-alert-opt-in"
+    type="checkbox"
+    checked={priceAlertOptIn}
+    onChange={(event) => setPriceAlertOptIn(event.target.checked)}
+    className="mt-1 h-4 w-4 accent-amber-700"
+  />
+
+  <label
+    htmlFor="price-alert-opt-in"
+    className="text-sm leading-5 text-slate-700"
+  >
+    I&apos;d like to receive updates when LLM model prices drop or better
+    cost-saving alternatives become available.
+  </label>
+</div>
+      <div>
+        <label htmlFor="lead-spend" className="mb-1 block text-sm font-medium text-slate-700">
+          Monthly LLM spend (optional)
+        </label>
+        <select
+          id="lead-spend"
+          value={leadSpendBand}
+          onChange={(event) => setLeadSpendBand(event.target.value)}
+          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+        >
+          <option value="">Select a spend range</option>
+          <option value="Under $500">Under $500</option>
+          <option value="$500–$1,000">$500–$1,000</option>
+          <option value="$1,000–$5,000">$1,000–$5,000</option>
+          <option value="$5,000–$10,000">$5,000–$10,000</option>
+          <option value="$10,000+">$10,000+</option>
+        </select>
+      </div>
+
+      <button
+        type="submit"
+        disabled={leadSubmitting}
+        className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md active:translate-y-0 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {leadSubmitting ? "Submitting..." : "Submit details"}
+      </button>
+
+      {leadMessage && (
+        <p role="status" className="text-sm font-medium text-emerald-700">
+          {leadMessage}
+        </p>
+      )}
+
+      {leadError && (
+        <p role="alert" className="text-sm text-red-700">
+          {leadError}
+        </p>
+      )}
+    </form>
+  </section>
+)}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Metric
               label="Current monthly spend"
@@ -158,6 +428,47 @@ function runAnalysis() {
               positive={analysis.savingsAnnual > 0}
             />
           </div>
+          {analysis.savingsMonthly > 1000 && (
+  <section className="rounded-2xl border border-indigo-200 bg-indigo-50 p-7">
+    <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="max-w-xl">
+        <p className="text-sm font-bold uppercase tracking-wider text-indigo-700">
+          Significant optimization opportunity
+        </p>
+
+        <h3 className="mt-2 text-2xl font-bold text-slate-900">
+          Saving over $1,000 every month?
+        </h3>
+
+        <p className="mt-2 text-sm leading-6 text-slate-600">
+          Your workload has substantial optimization potential. Explore how
+          Meterline can help you manage and optimize your AI infrastructure
+          spend.
+        </p>
+      </div>
+
+      <button
+  type="button"
+  onClick={async () => {
+    setShowLeadForm(true);
+
+    if (!shareUrl) {
+      await createShareableReport();
+    }
+
+    window.setTimeout(() => {
+      document
+        .getElementById("lead-email")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 300);
+  }}
+  className="inline-flex shrink-0 items-center justify-center rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+>
+  Request a Meterline conversation →
+</button>
+    </div>
+  </section>
+)}
 
           {analysis.baselineMonthly > 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-6">
@@ -193,13 +504,51 @@ function runAnalysis() {
             </div>
           )}
 
-          {analysis.savingsMonthly <= 0 && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              No savings were identified under the current assumptions.
-              Your selected models and workload characteristics may already
-              be cost-efficient. No savings have been invented.
-            </div>
-          )}
+          {analysis.savingsMonthly < 50 && (
+  <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
+    <p className="text-sm font-bold uppercase tracking-wider text-amber-800">
+      Your workload is already cost-efficient
+    </p>
+
+    <h3 className="mt-2 text-xl font-bold text-slate-900">
+      Not every workload needs optimization.
+    </h3>
+
+    <p className="mt-2 text-sm leading-6 text-slate-700">
+      Based on our current pricing and optimization assumptions, your
+      estimated savings are {currency(Math.max(0, analysis.savingsMonthly))}
+      per month. There may not be a meaningful cost reduction available
+      right now.
+    </p>
+
+    <p className="mt-3 text-sm text-slate-700">
+      Want to hear when model prices change or better alternatives become
+      available?
+    </p>
+
+    <div className="mt-5">
+      <button
+        type="button"
+        onClick={async () => {
+  setShowLeadForm(true);
+
+  if (!shareUrl) {
+    await createShareableReport();
+  }
+
+  window.setTimeout(() => {
+    document
+      .getElementById("lead-email")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 300);
+}}
+        className="rounded-xl bg-amber-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-800 hover:shadow-md active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2"
+      >
+        Tell me when prices drop
+      </button>
+    </div>
+  </section>
+)}
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
             <h3 className="text-lg font-semibold text-slate-900">
