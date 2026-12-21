@@ -202,4 +202,62 @@
 
 
 
+## Day 6 — 2026-12-20
+**Hours worked:** 0
 
+**Shipped today:** No CREDEX development work was completed today because I had to prioritise the submission of another project with a conflicting deadline.
+
+**Learned:** Managing overlapping project deadlines requires prioritisation and realistic time allocation.
+
+**Stuck on:** No technical issues were encountered today, as no CREDEX development work was undertaken.
+
+**Tomorrow:** Resume the final CREDEX documentation, verification, and submission preparation.
+
+## Day 7 — 2026-12-21
+**Hours worked:** 8
+
+**Shipped today:**
+
+- **AI API integration and production configuration:**
+  - Configured the Groq API integration for AI-assisted plain-English workload extraction.
+  - Configured the production environment variables in Vercel, including `LLM_API_KEY`, `LLM_MODEL`, and `LLM_DAILY_BUDGET_USD`.
+  - Investigated production configuration errors, including the missing AI configuration and zero-spend guard errors.
+  - Identified that the application's zero-spend guard required `LLM_DAILY_BUDGET_USD=0` and updated the production environment configuration accordingly.
+  - Triggered a new production deployment after updating the environment variables.
+
+- **Frontend improvements:**
+  - Identified and fixed dropdown text-contrast issues in the workload form.
+  - Updated all four dropdown fields so that selected values and dropdown options remained readable.
+  - Verified the changes locally and confirmed that the dropdowns displayed correctly in the application.
+  - Committed the fixes using Conventional Commit messages.
+
+- **Testing and build verification:**
+  - Ran the production build using `npm run build` and verified successful compilation.
+  - Ran ESLint checks and TypeScript type checks.
+  - Executed the automated test suite, confirming that all 18 tests across three test files passed.
+  - Verified the cost engine, workload intake validation, and application smoke tests.
+  - Checked the production application's mobile Lighthouse results: Performance 96, Accessibility 90, and Best Practices 100.
+
+- **Backend and application functionality:**
+  - Finalised the integration of Supabase PostgreSQL for persistent report and lead storage.
+  - Implemented and verified shareable report generation using unique report URLs.
+  - Integrated email delivery using Resend for sending report links.
+  - Configured Upstash Redis-based rate limiting for lead and API protection.
+  - Completed the application's lead-capture workflow and the corresponding user-facing interactions.
+  - Verified the production application and its deployed functionality.
+
+- **Documentation and submission preparation:**
+  - Completed the README with the project overview, features, technology stack, setup instructions, environment variables, deployment steps, engineering decisions, and testing information.
+  - Captured six screenshots: homepage, workload form, cost analysis, AI extraction, low-savings result, and email notification.
+  - Added all six screenshots to the repository and corrected their Markdown references in the README.
+  - Added the unlisted YouTube demonstration video link.
+  - Reviewed the Git working tree and restored an unrelated generated change in `next-env.d.ts`.
+  - Committed and pushed the final documentation and screenshot updates to GitHub.
+  - Verified that the latest GitHub Actions workflow completed successfully with green checks.
+  - Confirmed that the production application remained deployed at https://token-trim-pi.vercel.app/.
+
+**Learned:** Production integrations require careful environment-variable configuration and verification beyond successful local development. I learned to distinguish between application-level errors and deployment configuration issues, maintain a zero-spend safeguard for external AI requests, and verify frontend readability across form controls. I also learned the importance of automated testing, production build checks, Lighthouse performance measurements, clean Git commits, and complete documentation when preparing a project for evaluation.
+
+**Stuck on:** Production AI intake initially displayed configuration errors because the required environment variables were not configured. After adding the variables, the zero-spend guard also required an exact environment-variable value, which was identified and corrected. The workload form had dropdown text-contrast issues that made selected values difficult to read; these were resolved through CSS updates. The README initially contained incorrect screenshot references and formatting, which were corrected before the final push. An unrelated generated Next.js type-file change was also restored to keep the final commit clean.
+
+**Tomorrow:** Not applicable. The project development, production deployment, testing, documentation, and final repository updates have been completed.
